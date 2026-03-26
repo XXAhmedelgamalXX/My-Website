@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahmed Elgamal | Welcome</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: #000;
+            color: white;
+            font-family: 'Arial Black', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: rgb(255, 255, 255);
+            border-radius: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+        }
+
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #93150e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        #counter {
+            font-family: Cursive, sans-serif;
+            color: white;
+            font-size: 15vw;
+            font-weight: 900;
+        }
+
+        #code-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #main-content {
+            visibility: hidden;
+            opacity: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .card-wrapper {
+            position: relative;
+            width: 350px;
+            height: 500px;
+            transform-style: preserve-3d;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(255, 0, 0, 0.5);
+        }
+
+        .face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .spiderman {
+            z-index: 1;
+            filter: brightness(0.7);
+        }
+
+        .me {
+            z-index: 2;
+            clip-path: polygon(0 0, 50% 0, 0% 100%, 0 100%);
+        }
+
+        .text-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateZ(50px);
+            z-index: 10;
+            text-align: center;
+            width: 150%;
+            pointer-events: none;
+        }
+
+        .text-overlay h1 {
+            font-size: 4rem;
+            letter-spacing: -2px;
+            line-height: 0.9;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.8);
+        }
+
+        .text-overlay p {
+            font-size: 1rem;
+            color: #ff0000;
+            margin-top: 10px;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        #enter-btn {
+            pointer-events: auto;
+            padding: 12px 30px;
+            background: transparent;
+            color: #fff;
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            font-family: 'Arial Black', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #enter-btn:hover {
+            background: #ff0000;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="cursor"></div>
+
+    <div id="loader">
+        <div id="counter">00</div>
+    </div>
+
+    <canvas id="code-canvas"></canvas>
+
+    <div id="main-content">
+        <div class="card-wrapper" id="card">
+            <div class="text-overlay">
+                <h1 id="main-title">Ahmed<br>Elgamal</h1>
+                <p>CYBER SECURITY ENGINEER & BOT DEVELOPER</p>
+                <button id="enter-btn">My Website</button>
+            </div>
+
+            <div class="image-container">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReqgPmcPXa9CVgFVUr2mJyb4cZ9whczElfeA&s"
+                    class="face spiderman">
+                <img src="https://lh3.googleusercontent.com/a/ACg8ocI5JohRAEkYlbCmkyEL6nILCR1P9fw7jWEurzYmA-z__xY41isX=s360-c-no"
+                    class="face me" id="photo">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --------------------------------------------------------
+        // 1. نظام المطر (تم إرجاعه لنفس شكل الأذكار بالضبط مع تغيير النص)
+        // --------------------------------------------------------
+        const canvas = document.getElementById('code-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // قائمة الأكواد البرمجية بدلاً من الأذكار
+        const codeWords = [
+            'print("Hello World")',
+            'import os, sys',
+            'while(true) { }',
+            'console.log("Hacked");',
+            '<script>alert("XSS")</scr' + 'ipt>',
+            'SELECT * FROM users',
+            '01100001 01100011 01101011',
+            'sudo rm -rf /'
+        ];
+
+        let fallingWords = [];
+        const maxWords = 35;
+
+        function createWord(yPos = -50) {
+            return {
+                text: codeWords[Math.floor(Math.random() * codeWords.length)],
+                x: Math.random() * canvas.width,
+                y: yPos,
+                speed: Math.random() * 1.5 + 0.5, // نفس السرعة الهادئة
+                opacity: Math.random() * 0.3 + 0.1, // نفس الشفافية
+                fontSize: Math.floor(Math.random() * 12 + 14), // نفس الحجم
+                isRed: Math.random() > 0.8 // نفس تناسق الألوان (أغلبها أبيض وبعضها أحمر)
+            };
+        }
+
+        for (let i = 0; i < maxWords; i++) {
+            fallingWords.push(createWord(Math.random() * canvas.height));
+        }
+
+        function drawRain() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < fallingWords.length; i++) {
+                let p = fallingWords[i];
+
+                if (p.isRed) {
+                    ctx.fillStyle = `rgba(255, 50, 50, ${p.opacity})`;
+                } else {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+                }
+
+                // رجعنا المحاذاة في المنتصف زي الأذكار بالضبط
+                ctx.font = `bold ${p.fontSize}px 'Courier New', monospace`;
+                ctx.textAlign = "center";
+                ctx.fillText(p.text, p.x, p.y);
+
+                p.y += p.speed;
+
+                if (p.y > canvas.height + 50) {
+                    fallingWords[i] = createWord();
+                }
+            }
+            requestAnimationFrame(drawRain);
+        }
+        drawRain();
+
+        // --------------------------------------------------------
+        // 2. الماوس المخصص
+        // --------------------------------------------------------
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        const enterBtn = document.getElementById('enter-btn');
+        enterBtn.addEventListener('mouseenter', () => {
+            gsap.to(cursor, { scale: 2, backgroundColor: "#ff0000", duration: 0.3 });
+        });
+        enterBtn.addEventListener('mouseleave', () => {
+            gsap.to(cursor, { scale: 1, backgroundColor: "rgb(255, 255, 255)", duration: 0.3 });
+        });
+
+        // --------------------------------------------------------
+        // 3. التحميل (Loader)
+        // --------------------------------------------------------
+        let count = 0;
+        const countInt = setInterval(() => {
+            count += Math.floor(Math.random() * 15) + 1;
+            if (count >= 100) {
+                count = 100;
+                clearInterval(countInt);
+                gsap.to("#loader", { y: "-100%", duration: 1, ease: "expo.inOut", onComplete: initSite });
+            }
+            document.getElementById('counter').innerText = count;
+        }, 50);
+
+        function initSite() {
+            gsap.to("#main-content", { visibility: "visible", opacity: 1, duration: 1 });
+        }
+
+        // --------------------------------------------------------
+        // 4. التفاعل الكلي مع الماوس (الأنيميشن للبطاقة)
+        // --------------------------------------------------------
+        document.addEventListener('mousemove', (e) => {
+            const { clientX, clientY } = e;
+            const xPos = (clientX / window.innerWidth) * 100;
+            const yPos = (clientY / window.innerHeight) * 100;
+
+            gsap.to("#photo", {
+                clipPath: `polygon(0 0, ${xPos}% 0, ${xPos}% 100%, 0 100%)`,
+                duration: 0.4,
+                ease: "power2.out"
+            });
+
+            const rotX = (clientY / window.innerHeight - 0.5) * -30;
+            const rotY = (clientX / window.innerWidth - 0.5) * 30;
+            gsap.to("#card", {
+                rotationX: rotX,
+                rotationY: rotY,
+                duration: 0.6
+            });
+
+            gsap.to("#main-title", {
+                x: (clientX / window.innerWidth - 0.5) * 50,
+                y: (clientY / window.innerHeight - 0.5) * 50,
+                duration: 0.6
+            });
+        });
+
+        // --------------------------------------------------------
+        // 5. الانتقال إلى الموقع الأساسي
+        // --------------------------------------------------------
+        enterBtn.addEventListener('click', () => {
+            gsap.to("#cursor", { opacity: 0, duration: 0.2 });
+
+            gsap.to("#code-canvas", { opacity: 0, duration: 0.5 });
+
+            gsap.to("#main-content", {
+                scale: 3,
+                opacity: 0,
+                duration: 1,
+                ease: "power3.inOut",
+                onComplete: () => {
+                    window.location.href = "portfolio.html";
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
