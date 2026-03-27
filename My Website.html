@@ -145,7 +145,6 @@
             font-size: 1.2rem;
             text-transform: uppercase;
             transition: all 0.3s ease;
-            cursor: none;
             position: relative;
             overflow: hidden;
         }
@@ -156,6 +155,25 @@
             box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
             transform: scale(1.05);
         }
+
+        /* تنسيق زر كتم الصوت */
+        #mute-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10001;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #ff0000;
+            color: #ff0000;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            pointer-events: auto;
+            transition: 0.3s;
+            visibility: hidden;
+            /* يظهر بعد اللودر */
+            opacity: 0;
+        }
     </style>
 </head>
 
@@ -163,9 +181,15 @@
 
     <div id="cursor"></div>
 
+    <audio id="bg-music" loop>
+        <source src="https://mp3s.shabakngy.com/m/new/56KiKsBY_3A.mp3" type="audio/mpeg">
+    </audio>
+
     <div id="loader">
         <div id="counter">00</div>
     </div>
+
+    <button id="mute-btn">SOUND: ON</button>
 
     <canvas id="code-canvas"></canvas>
 
@@ -187,11 +211,10 @@
     </div>
 
     <script>
-        // --------------------------------------------------------
-        // 1. نظام المطر (تم إرجاعه لنفس شكل الأذكار بالضبط مع تغيير النص)
-        // --------------------------------------------------------
         const canvas = document.getElementById('code-canvas');
         const ctx = canvas.getContext('2d');
+        const bgMusic = document.getElementById('bg-music');
+        const muteBtn = document.getElementById('mute-btn');
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
@@ -200,16 +223,10 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        // قائمة الأكواد البرمجية بدلاً من الأذكار
         const codeWords = [
-            'print("Hello World")',
-            'import os, sys',
-            'while(true) { }',
-            'console.log("Hacked");',
-            '<script>alert("XSS")</scr' + 'ipt>',
-            'SELECT * FROM users',
-            '01100001 01100011 01101011',
-            'sudo rm -rf /'
+            'print("Hello World")', 'import os, sys', 'while(true) { }',
+            'console.log("Hacked");', '<script>alert("XSS")</scr' + 'ipt>',
+            'SELECT * FROM users', '01100001 01100011 01101011', 'sudo rm -rf /'
         ];
 
         let fallingWords = [];
@@ -220,10 +237,10 @@
                 text: codeWords[Math.floor(Math.random() * codeWords.length)],
                 x: Math.random() * canvas.width,
                 y: yPos,
-                speed: Math.random() * 1.5 + 0.5, // نفس السرعة الهادئة
-                opacity: Math.random() * 0.3 + 0.1, // نفس الشفافية
-                fontSize: Math.floor(Math.random() * 12 + 14), // نفس الحجم
-                isRed: Math.random() > 0.8 // نفس تناسق الألوان (أغلبها أبيض وبعضها أحمر)
+                speed: Math.random() * 1.5 + 0.5,
+                opacity: Math.random() * 0.3 + 0.1,
+                fontSize: Math.floor(Math.random() * 12 + 14),
+                isRed: Math.random() > 0.8
             };
         }
 
@@ -233,50 +250,26 @@
 
         function drawRain() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
             for (let i = 0; i < fallingWords.length; i++) {
                 let p = fallingWords[i];
-
-                if (p.isRed) {
-                    ctx.fillStyle = `rgba(255, 50, 50, ${p.opacity})`;
-                } else {
-                    ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
-                }
-
-                // رجعنا المحاذاة في المنتصف زي الأذكار بالضبط
+                ctx.fillStyle = p.isRed ? `rgba(255, 50, 50, ${p.opacity})` : `rgba(255, 255, 255, ${p.opacity})`;
                 ctx.font = `bold ${p.fontSize}px 'Courier New', monospace`;
                 ctx.textAlign = "center";
                 ctx.fillText(p.text, p.x, p.y);
-
                 p.y += p.speed;
-
-                if (p.y > canvas.height + 50) {
-                    fallingWords[i] = createWord();
-                }
+                if (p.y > canvas.height + 50) fallingWords[i] = createWord();
             }
             requestAnimationFrame(drawRain);
         }
         drawRain();
 
-        // --------------------------------------------------------
-        // 2. الماوس المخصص
-        // --------------------------------------------------------
+        // Cursor logic
         const cursor = document.getElementById('cursor');
         document.addEventListener('mousemove', (e) => {
             gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
         });
 
-        const enterBtn = document.getElementById('enter-btn');
-        enterBtn.addEventListener('mouseenter', () => {
-            gsap.to(cursor, { scale: 2, backgroundColor: "#ff0000", duration: 0.3 });
-        });
-        enterBtn.addEventListener('mouseleave', () => {
-            gsap.to(cursor, { scale: 1, backgroundColor: "rgb(255, 255, 255)", duration: 0.3 });
-        });
-
-        // --------------------------------------------------------
-        // 3. التحميل (Loader)
-        // --------------------------------------------------------
+        // Loader logic
         let count = 0;
         const countInt = setInterval(() => {
             count += Math.floor(Math.random() * 15) + 1;
@@ -290,53 +283,56 @@
 
         function initSite() {
             gsap.to("#main-content", { visibility: "visible", opacity: 1, duration: 1 });
+            gsap.to("#mute-btn", { visibility: "visible", opacity: 1, duration: 1 });
+
+            // محاولة تشغيل الصوت تلقائياً
+            bgMusic.play().catch(() => {
+                // إذا رفض المتصفح، سيبدأ الصوت عند أول ضغطة في الصفحة
+                window.addEventListener('click', () => {
+                    bgMusic.play();
+                }, { once: true });
+            });
         }
 
-        // --------------------------------------------------------
-        // 4. التفاعل الكلي مع الماوس (الأنيميشن للبطاقة)
-        // --------------------------------------------------------
-        document.addEventListener('mousemove', (e) => {
-            const { clientX, clientY } = e;
-            const xPos = (clientX / window.innerWidth) * 100;
-            const yPos = (clientY / window.innerHeight) * 100;
+        // Mute Button logic
+        muteBtn.addEventListener('click', () => {
+            if (bgMusic.muted) {
+                bgMusic.muted = false;
+                muteBtn.innerText = "SOUND: ON";
+            } else {
+                bgMusic.muted = true;
+                muteBtn.innerText = "SOUND: OFF";
+            }
+        });
 
-            gsap.to("#photo", {
-                clipPath: `polygon(0 0, ${xPos}% 0, ${xPos}% 100%, 0 100%)`,
-                duration: 0.4,
-                ease: "power2.out"
+        // Hover effect for buttons
+        const interactiveElements = [document.getElementById('enter-btn'), muteBtn];
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { scale: 2, backgroundColor: "#ff0000", duration: 0.3 });
             });
-
-            const rotX = (clientY / window.innerHeight - 0.5) * -30;
-            const rotY = (clientX / window.innerWidth - 0.5) * 30;
-            gsap.to("#card", {
-                rotationX: rotX,
-                rotationY: rotY,
-                duration: 0.6
-            });
-
-            gsap.to("#main-title", {
-                x: (clientX / window.innerWidth - 0.5) * 50,
-                y: (clientY / window.innerHeight - 0.5) * 50,
-                duration: 0.6
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { scale: 1, backgroundColor: "rgb(255, 255, 255)", duration: 0.3 });
             });
         });
 
-        // --------------------------------------------------------
-        // 5. الانتقال إلى الموقع الأساسي
-        // --------------------------------------------------------
-        enterBtn.addEventListener('click', () => {
+        // Card Animation logic
+        document.addEventListener('mousemove', (e) => {
+            const { clientX, clientY } = e;
+            const xPos = (clientX / window.innerWidth) * 100;
+            gsap.to("#photo", { clipPath: `polygon(0 0, ${xPos}% 0, ${xPos}% 100%, 0 100%)`, duration: 0.4 });
+            const rotX = (clientY / window.innerHeight - 0.5) * -30;
+            const rotY = (clientX / window.innerWidth - 0.5) * 30;
+            gsap.to("#card", { rotationX: rotX, rotationY: rotY, duration: 0.6 });
+            gsap.to("#main-title", { x: (clientX / window.innerWidth - 0.5) * 50, y: (clientY / window.innerHeight - 0.5) * 50, duration: 0.6 });
+        });
+
+        document.getElementById('enter-btn').addEventListener('click', () => {
             gsap.to("#cursor", { opacity: 0, duration: 0.2 });
-
             gsap.to("#code-canvas", { opacity: 0, duration: 0.5 });
-
             gsap.to("#main-content", {
-                scale: 3,
-                opacity: 0,
-                duration: 1,
-                ease: "power3.inOut",
-                onComplete: () => {
-                    window.location.href = "portfolio.html";
-                }
+                scale: 3, opacity: 0, duration: 1, ease: "power3.inOut",
+                onComplete: () => { window.location.href = "portfolio.html"; }
             });
         });
     </script>
